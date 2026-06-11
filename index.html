@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>시험 후기 생성기</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap');
+
+  :root {
+    --ink: #06343a;
+    --bg-deep: #0a4148;
+    --metal-hi: #e8f6f7;
+    --metal-mid: #a8d8db;
+    --metal-lo: #5a9fa6;
+    --panel-hi: #cfeef0;
+    --panel-mid: #93cdd2;
+    --panel-lo: #4a8d94;
+    --accent: #16707a;
+    --glow: #6ff0fb;
+    --glow-soft: #d4faff;
+    --lcd-bg: #0c3338;
+    --lcd-text: #8ff8ec;
+    --muted: #1d5258;
+    --star: #6ff0fb;
+    --star-off: #4a8088;
+    --line: #4a8d94;
+    --card: #bfe6e8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    background: linear-gradient(135deg, #0a4148 0%, #16707a 40%, #0a4148 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    line-height: 1.6;
+    padding: 24px 16px 80px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .wrap {
+    max-width: 540px; margin: 0 auto;
+    background: linear-gradient(180deg, var(--metal-hi) 0%, var(--metal-mid) 50%, var(--metal-lo) 100%);
+    border-radius: 8px;
+    border: 1px solid var(--metal-hi);
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 12px 40px rgba(0,0,0,0.5),
+      inset 0 1px 0 rgba(255,255,255,0.7);
+    padding: 18px;
+  }
+
+  /* ===== HEADER : LCD display look ===== */
+  header {
+    background: var(--lcd-bg);
+    border-radius: 6px;
+    border: 2px solid var(--accent);
+    box-shadow:
+      inset 0 2px 8px rgba(0,0,0,0.7),
+      inset 0 0 0 1px rgba(79,227,240,0.15),
+      0 1px 0 rgba(255,255,255,0.5);
+    padding: 16px 18px 18px;
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.18) 2px, rgba(0,0,0,0.18) 3px);
+    pointer-events: none;
+  }
+  .eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px; letter-spacing: 0.35em; color: var(--lcd-text);
+    font-weight: 400; text-transform: uppercase;
+    margin-bottom: 8px;
+    text-shadow: 0 0 6px var(--glow), 0 0 2px var(--glow);
+    position: relative;
+  }
+  h1 {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 30px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.1;
+    color: var(--glow-soft);
+    text-shadow: 0 0 10px var(--glow), 0 0 3px var(--glow);
+    position: relative;
+  }
+  .sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px; color: var(--lcd-text); margin-top: 10px;
+    letter-spacing: 0.02em; opacity: 1;
+    text-shadow: 0 0 4px var(--glow);
+    position: relative;
+  }
+
+  /* ===== FIELD : brushed metal panel ===== */
+  .field {
+    background: linear-gradient(180deg, var(--panel-hi) 0%, var(--panel-mid) 100%);
+    border: 1px solid var(--metal-hi);
+    border-radius: 6px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.8),
+      inset 0 -1px 0 rgba(0,0,0,0.15),
+      0 2px 5px rgba(0,0,0,0.25);
+    padding: 16px 16px 18px;
+    margin-bottom: 14px;
+  }
+  .field-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; color: var(--accent); font-weight: 400; letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .label { font-size: 15px; font-weight: 600; margin: 2px 0 12px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; color: var(--ink); }
+  .label .hint { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .sublabel { font-size: 13px; font-weight: 600; color: var(--accent); margin: 16px 0 8px; }
+
+  .txt {
+    width: 100%; font-family: inherit; font-size: 15px; color: var(--ink);
+    background: var(--lcd-bg);
+    color: var(--glow-soft);
+    border: 1px solid var(--accent);
+    border-radius: 4px; padding: 9px 11px;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.5);
+  }
+  .txt::placeholder { color: rgba(143,248,236,0.6); }
+  .txt:focus { outline: none; border-color: var(--glow); box-shadow: inset 0 1px 4px rgba(0,0,0,0.5), 0 0 8px var(--glow); }
+  textarea.txt { resize: vertical; min-height: 64px; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mt10 { margin-top: 10px; }
+
+  .dial-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .dial {
+    font-family: 'Share Tech Mono', monospace; font-size: 14px; font-weight: 400;
+    background: var(--lcd-bg) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' stroke='%234fe3f0' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>") no-repeat right 11px center;
+    color: var(--glow-soft);
+    border: 1px solid var(--accent); border-radius: 4px;
+    padding: 9px 30px 9px 12px;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.5);
+    -webkit-appearance: none; appearance: none; cursor: pointer;
+  }
+  .dial option { background: var(--lcd-bg); color: var(--glow-soft); }
+  .dial:focus { outline: none; border-color: var(--glow); box-shadow: inset 0 1px 4px rgba(0,0,0,0.5), 0 0 8px var(--glow); }
+
+  /* ===== FIX: 시험 날짜 / 소요시간 stacked, no cramping ===== */
+  .time-stack { display: flex; flex-direction: column; gap: 10px; }
+  .mini-label { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 4px; display: block; }
+
+  .opts { display: flex; flex-wrap: wrap; gap: 7px; }
+  .opt {
+    font-family: inherit; font-size: 13.5px; font-weight: 500;
+    padding: 7px 13px;
+    border: 1px solid var(--metal-hi);
+    border-radius: 999px;
+    background: linear-gradient(180deg, #e8f6f7 0%, #9fd4d8 100%);
+    color: var(--ink); cursor: pointer; transition: all .12s ease;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 2px rgba(0,0,0,0.2);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .opt:hover { border-color: var(--glow); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 0 6px var(--glow); }
+  .opt[aria-pressed="true"] {
+    background: linear-gradient(180deg, #16707a 0%, #06343a 100%);
+    color: var(--glow-soft);
+    border-color: var(--glow);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.6), 0 0 8px var(--glow);
+    text-shadow: 0 0 4px var(--glow);
+  }
+  .opt.warm[aria-pressed="true"] {
+    background: linear-gradient(180deg, #2bb5c4 0%, #0a4148 100%);
+    border-color: var(--glow);
+  }
+
+  .type-line {
+    display: none; align-items: center; gap: 10px;
+    background: var(--lcd-bg); border: 1px solid var(--accent); border-radius: 4px;
+    padding: 8px 11px; margin-top: 7px;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.5);
+  }
+  .type-line.show { display: flex; }
+  .type-line .tname { font-size: 14px; font-weight: 600; flex: 1; color: var(--glow-soft); }
+  .type-line input {
+    width: 64px; font-family: 'Share Tech Mono', monospace; font-size: 14px; text-align: center;
+    border: 1px solid var(--accent); border-radius: 4px; padding: 6px 4px;
+    background: #061f23; color: var(--glow-soft);
+  }
+  .type-line input:focus { outline: none; border-color: var(--glow); box-shadow: 0 0 6px var(--glow); }
+  .type-line .unit { font-size: 13px; color: var(--lcd-text); }
+
+  .stars { display: flex; gap: 4px; }
+  .star {
+    font-size: 30px; line-height: 1; color: var(--star-off); cursor: pointer;
+    background: none; border: none; padding: 0 1px; transition: color .1s, transform .1s, text-shadow .1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .star.on { color: var(--star); text-shadow: 0 0 10px var(--glow), 0 0 3px var(--glow); }
+  .star:active { transform: scale(0.85); }
+
+  .field.recommend {
+    border: 1px solid var(--glow);
+    background: linear-gradient(180deg, #2bb5c4 0%, #0a4148 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 0 14px rgba(79,227,240,0.4), 0 2px 5px rgba(0,0,0,0.3);
+  }
+  .field.recommend .field-num { color: var(--glow-soft); text-shadow: 0 0 4px var(--glow); }
+  .field.recommend .label { color: var(--glow-soft); }
+  .field.recommend .label .hint { color: var(--glow-soft); opacity: 0.8; }
+
+  .section-head {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 16px; color: var(--glow-soft);
+    margin: 26px 0 10px; padding-left: 2px;
+    letter-spacing: 0.05em;
+    text-shadow: 0 0 8px var(--glow), 0 0 2px var(--glow);
+  }
+
+  .preview-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 30px 0 12px;
+    padding-top: 18px;
+    border-top: 1px solid var(--glow);
+  }
+  .preview-head h2 {
+    font-family: 'Share Tech Mono', monospace; font-size: 19px; font-weight: 400;
+    color: var(--glow-soft);
+    text-shadow: 0 0 8px var(--glow);
+    letter-spacing: 0.05em;
+  }
+  .copy-btn {
+    font-family: 'Share Tech Mono', monospace; font-size: 14px; font-weight: 400; letter-spacing: 0.05em;
+    background: linear-gradient(180deg, #2bb5c4 0%, #0a4148 100%);
+    color: var(--glow-soft); border: 1px solid var(--glow); border-radius: 999px;
+    padding: 9px 20px; cursor: pointer; transition: all .15s;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 0 8px rgba(79,227,240,0.5);
+    text-shadow: 0 0 4px var(--glow);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .copy-btn:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 0 14px var(--glow); }
+  .copy-btn.done { background: linear-gradient(180deg, #5ff0e0 0%, #16707a 100%); color: #04282c; }
+
+  #preview {
+    background: var(--lcd-bg);
+    border: 2px solid var(--accent);
+    border-radius: 6px;
+    padding: 20px;
+    white-space: pre-wrap;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px; line-height: 1.85; color: var(--lcd-text);
+    min-height: 100px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(79,227,240,0.15);
+    text-shadow: 0 0 6px rgba(111,240,251,0.7);
+    position: relative;
+    overflow: hidden;
+  }
+  #preview::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.12) 2px, rgba(0,0,0,0.12) 3px);
+    pointer-events: none;
+  }
+  #preview .ph { color: rgba(143,248,236,0.6); }
+  #preview b { color: var(--glow-soft); font-weight: 700; text-shadow: 0 0 8px var(--glow); }
+
+  .reset {
+    display: block; margin: 16px auto 0; background: none; border: none;
+    color: var(--accent); font-family: 'Share Tech Mono', monospace; font-size: 12px;
+    letter-spacing: 0.05em; text-decoration: underline; cursor: pointer;
+  }
+  .reset:hover { color: var(--ink); }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--lcd-bg); color: var(--glow-soft);
+    padding: 11px 22px; border-radius: 999px;
+    border: 1px solid var(--glow);
+    font-family: 'Share Tech Mono', monospace; font-size: 13px;
+    letter-spacing: 0.03em;
+    opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 10;
+    box-shadow: 0 0 16px rgba(79,227,240,0.6);
+    text-shadow: 0 0 4px var(--glow);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 380px) { h1 { font-size: 25px; } .star { font-size: 26px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">MIZI</div>
+    <h1>기말고사 후기</h1>
+    <p class="sub">버튼·다이얼로 채우면 아래에 후기가 정리돼. 다 됐으면 복사해서 게시판에 붙여넣기.</p>
+  </header>
+
+  <div class="field">
+    <div class="field-num">01 · 기본 정보</div>
+    <div class="dial-row mt10">
+      <select class="dial" id="year"></select>
+      <select class="dial" id="term">
+        <option value="">학기</option>
+        <option>1학기</option><option>2학기</option>
+        <option>여름학기</option><option>겨울학기</option>
+      </select>
+      <select class="dial" id="exam">
+        <option value="">고사</option>
+        <option>중간고사</option><option>기말고사</option>
+        <option>퀴즈</option><option>수시고사</option>
+      </select>
+    </div>
+    <div class="row2" style="margin-top:8px;">
+      <input class="txt" id="course" placeholder="수업명">
+      <input class="txt" id="prof" placeholder="교수님 성함">
+    </div>
+
+    <div class="time-stack" style="margin-top:10px;">
+      <div>
+        <span class="mini-label">시험 날짜</span>
+        <input class="txt" type="date" id="date">
+      </div>
+      <div>
+        <span class="mini-label">소요 시간(분)</span>
+        <input class="txt" id="dur" inputmode="numeric" placeholder="예: 90">
+      </div>
+    </div>
+
+    <textarea class="txt" id="scope" style="margin-top:10px;" placeholder="시험 범위 (예: 3~7장, 강의자료 전체)"></textarea>
+  </div>
+
+  <div class="field">
+    <div class="field-num">02 · 시험 정보</div>
+    <div class="label mt10">시험 유형 <span class="hint">누르면 문제 수 입력칸이 떠</span></div>
+    <div class="opts" id="typeOpts">
+      <button class="opt" data-v="객관식">객관식</button>
+      <button class="opt" data-v="주관식">주관식</button>
+      <button class="opt" data-v="O/X(T/F)">O/X (T/F)</button>
+      <button class="opt" data-v="서술형">서술형</button>
+      <button class="opt" data-v="약술형">약술형</button>
+      <button class="opt" data-v="기타">기타</button>
+    </div>
+    <div id="typeLines"></div>
+
+    <div class="sublabel">진행 방식</div>
+    <div class="opts" data-single="방식">
+      <button class="opt warm" data-v="대면">대면</button>
+      <button class="opt warm" data-v="온라인(캠 O)">온라인 · 캠 O</button>
+      <button class="opt warm" data-v="온라인(캠 X)">온라인 · 캠 X</button>
+    </div>
+
+    <div class="sublabel">오픈북</div>
+    <div class="opts" data-single="오픈북">
+      <button class="opt" data-v="오픈북">오픈북</button>
+      <button class="opt" data-v="클로즈북">클로즈북</button>
+    </div>
+
+    <div class="sublabel">이클래스 시험</div>
+    <div class="opts" data-single="이클래스">
+      <button class="opt" data-v="이클래스 O">O</button>
+      <button class="opt" data-v="이클래스 X">X</button>
+    </div>
+
+    <div class="sublabel">과제 대체</div>
+    <div class="opts" data-single="과제대체">
+      <button class="opt" data-v="과제로 대체">대체 가능</button>
+      <button class="opt" data-v="과제 대체 없음">없음</button>
+    </div>
+
+    <textarea class="txt" id="typeNote" style="margin-top:16px;" placeholder="시험 유형 관련 추가 정보 (예: 계산문제 위주, 부분점수 있음)"></textarea>
+  </div>
+
+  <div class="section-head">이번 시험 어땠어?</div>
+  <div class="field">
+    <div class="field-num">03 · 이번 시험 평가</div>
+    <div class="label mt10">시험 난이도 <span class="hint">★ 많을수록 어려움</span></div>
+    <div class="stars" data-star="난이도"></div>
+
+    <div class="sublabel">족보 / 기출</div>
+    <div class="opts" data-single="족보">
+      <button class="opt" data-v="족보 중요">족보 중요</button>
+      <button class="opt" data-v="기출과 비슷">기출이랑 비슷</button>
+      <button class="opt" data-v="매번 새로 출제">매번 새로 냄</button>
+    </div>
+
+    <textarea class="txt" id="examWord" style="margin-top:16px;" placeholder="이번 시험에 대해 하고 싶은 말 (예: 시간 빠듯함, O장에서 많이 나옴)"></textarea>
+  </div>
+
+  <div class="section-head">수업 전체는 어땠어?</div>
+  <div class="field">
+    <div class="field-num">04 · 전체 수업 후기</div>
+    <div class="label mt10">과제 양 <span class="hint">★ 많을수록 많음</span></div>
+    <div class="stars" data-star="과제량"></div>
+
+    <div class="label" style="margin-top:16px;">교수님 강의력</div>
+    <div class="stars" data-star="강의력"></div>
+
+    <div class="label" style="margin-top:16px;">교수님 호감도 <span class="hint">★ 많을수록 좋음</span></div>
+    <div class="stars" data-star="호감도"></div>
+
+    <textarea class="txt" id="classWord" style="margin-top:16px;" placeholder="수업 전체에 대해 하고 싶은 말 (꿀팁, 분위기, 참고하면 좋은 점)"></textarea>
+  </div>
+
+  <div class="field recommend">
+    <div class="field-num">05 · 최종 추천</div>
+    <div class="label mt10">이 수업, 후배한테 추천?</div>
+    <div class="stars" data-star="추천"></div>
+    <div class="opts" data-single="한줄" style="margin-top:14px;">
+      <button class="opt warm" data-v="꿀강 인정">꿀강 인정</button>
+      <button class="opt warm" data-v="무난함">무난함</button>
+      <button class="opt warm" data-v="학점용으로 추천">학점용</button>
+      <button class="opt warm" data-v="내용 배우고 싶으면 추천">내용 배우려면</button>
+      <button class="opt warm" data-v="비추">비추</button>
+    </div>
+    <textarea class="txt" id="recWord" style="margin-top:14px;" placeholder="후배에게 한마디 (예: ○○ 전공이면 꼭 들어, 1학년한텐 좀 어려움)"></textarea>
+  </div>
+
+  <div class="preview-head">
+    <h2>미리보기</h2>
+    <button class="copy-btn" id="copyBtn">복사하기</button>
+  </div>
+  <div id="preview"></div>
+  <button class="reset" id="resetBtn">전부 지우고 새로 쓰기</button>
+</div>
+
+<div class="toast" id="toast">복사됐어! 게시판에 붙여넣기 해</div>
+
+<script>
+  const state = {
+    year: '', term: '', exam: '',
+    types: {},
+    방식: '', 오픈북: '', 이클래스: '', 과제대체: '', 족보: '', 한줄: '',
+    난이도: 0, 과제량: 0, 강의력: 0, 호감도: 0, 추천: 0
+  };
+
+  (function () {
+    const sel = document.getElementById('year');
+    const ph = document.createElement('option'); ph.value=''; ph.textContent='년도'; sel.appendChild(ph);
+    const now = new Date().getFullYear();
+    for (let y = now + 1; y >= now - 4; y--) {
+      const o = document.createElement('option'); o.value = y; o.textContent = y + '년'; sel.appendChild(o);
+    }
+  })();
+
+  document.querySelectorAll('[data-star]').forEach(box => {
+    const key = box.dataset.star;
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement('button');
+      b.className = 'star'; b.textContent = '\u2605'; b.dataset.i = i;
+      b.setAttribute('aria-label', key + ' ' + i + '점');
+      b.onclick = () => { state[key] = (state[key] === i) ? 0 : i; paintStars(box, state[key]); render(); };
+      box.appendChild(b);
+    }
+  });
+  function paintStars(box, n) { box.querySelectorAll('.star').forEach(s => s.classList.toggle('on', Number(s.dataset.i) <= n)); }
+
+  const typeLines = document.getElementById('typeLines');
+  document.querySelectorAll('#typeOpts .opt').forEach(btn => {
+    btn.onclick = () => {
+      const v = btn.dataset.v;
+      if (v in state.types) {
+        delete state.types[v];
+        btn.setAttribute('aria-pressed', 'false');
+        const line = typeLines.querySelector('[data-t="' + CSS.escape(v) + '"]');
+        if (line) line.remove();
+      } else {
+        state.types[v] = '';
+        btn.setAttribute('aria-pressed', 'true');
+        const line = document.createElement('div');
+        line.className = 'type-line show';
+        line.dataset.t = v;
+        line.innerHTML = '<span class="tname">' + v + '</span><input inputmode="numeric" placeholder="개수"><span class="unit">문제</span>';
+        const inp = line.querySelector('input');
+        inp.oninput = () => { state.types[v] = inp.value.trim(); render(); };
+        typeLines.appendChild(line);
+      }
+      render();
+    };
+  });
+
+  document.querySelectorAll('[data-single]').forEach(group => {
+    const key = group.dataset.single;
+    group.querySelectorAll('.opt').forEach(btn => {
+      btn.onclick = () => {
+        const v = btn.dataset.v;
+        const wasOn = state[key] === v;
+        group.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', 'false'));
+        state[key] = wasOn ? '' : v;
+        if (!wasOn) btn.setAttribute('aria-pressed', 'true');
+        render();
+      };
+    });
+  });
+
+  ['year','term','exam'].forEach(id => document.getElementById(id).addEventListener('change', e => { state[id] = e.target.value; render(); }));
+  ['course','prof','date','dur','scope','typeNote','examWord','classWord','recWord'].forEach(id => document.getElementById(id).addEventListener('input', render));
+
+  function starStr(n) { return n ? '\u2605'.repeat(n) + '\u2606'.repeat(5 - n) + ' (' + n + '/5)' : ''; }
+  function fmtDate(v) { if (!v) return ''; const parts = v.split('-'); return parts[0] + '.' + parts[1] + '.' + parts[2]; }
+
+  // escape for safe HTML injection into preview (since we now use innerHTML for bold)
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function render() {
+    const c = document.getElementById('course').value.trim();
+    const p = document.getElementById('prof').value.trim();
+    const date = document.getElementById('date').value;
+    const dur = document.getElementById('dur').value.trim();
+    const scope = document.getElementById('scope').value.trim();
+    const typeNote = document.getElementById('typeNote').value.trim();
+    const examWord = document.getElementById('examWord').value.trim();
+    const classWord = document.getElementById('classWord').value.trim();
+    const recWord = document.getElementById('recWord').value.trim();
+
+    // plain-text version (for clipboard)
+    const T = [];
+    // html version (for on-screen preview, bold headers)
+    const H = [];
+
+    const head = [state.year, state.term, state.exam].filter(Boolean).join(' ');
+
+    // ===== 맨 위 요약 한 줄: 2026년도 1학기 기말고사 / 수업명 / 교수이름 =====
+    const headFull = [
+      state.year ? state.year + '년도' : '',
+      state.term, state.exam
+    ].filter(Boolean).join(' ');
+    const summaryParts = [headFull, c, p].filter(Boolean);
+    if (summaryParts.length) {
+      const summary = summaryParts.join(' / ');
+      T.push(summary); H.push('<b>' + esc(summary) + '</b>');
+      T.push(''); H.push('');
+    }
+
+    T.push('\uD83D\uDCDA ' + (head || '[연도·학기·고사]'));
+    H.push('\uD83D\uDCDA ' + esc(head || '[연도·학기·고사]'));
+    T.push(''); H.push('');
+
+    T.push('수업명: ' + (c || '-'));            H.push('수업명: ' + esc(c || '-'));
+    T.push('교수님 성함: ' + (p ? p + ' 교수님' : '-'));  H.push('교수님 성함: ' + esc(p ? p + ' 교수님' : '-'));
+    let dateLine = '시험 날짜: ' + (date ? fmtDate(date) : '-');
+    if (dur) dateLine += ' (' + dur + '분)';
+    T.push(dateLine); H.push(esc(dateLine));
+    T.push('시험 범위: ' + (scope || '-'));      H.push('시험 범위: ' + esc(scope || '-'));
+
+    // ===== 시험 정보 (bold header, no rule line) =====
+    T.push(''); H.push('');
+    T.push('시험 정보'); H.push('<b>시험 정보</b>');
+
+    const typeKeys = Object.keys(state.types);
+    if (typeKeys.length) {
+      const parts = typeKeys.map(k => state.types[k] ? k + ' ' + state.types[k] + '문제' : k);
+      T.push('• 유형: ' + parts.join(', '));
+      H.push('• 유형: ' + esc(parts.join(', ')));
+    }
+    // FIX: 이클래스 X / 과제 대체 없음 은 표시 안 함
+    const wayAll = [state.방식, state.오픈북];
+    if (state.이클래스 && state.이클래스 !== '이클래스 X') wayAll.push(state.이클래스);
+    if (state.과제대체 && state.과제대체 !== '과제 대체 없음') wayAll.push(state.과제대체);
+    const way = wayAll.filter(Boolean);
+    if (way.length) { T.push('• 방식: ' + way.join(' / ')); H.push('• 방식: ' + esc(way.join(' / '))); }
+    if (typeNote) { T.push('• 추가: ' + typeNote); H.push('• 추가: ' + esc(typeNote)); }
+
+    const examBits = [];
+    if (state.난이도) examBits.push('난이도 ' + starStr(state.난이도));
+    if (state.족보) examBits.push('족보/기출: ' + state.족보);
+    if (examBits.length || examWord) {
+      T.push(''); H.push('');
+      T.push('이번 시험'); H.push('<b>이번 시험</b>');
+      examBits.forEach(b => { T.push('• ' + b); H.push('• ' + esc(b)); });
+      if (examWord) { T.push('\uD83D\uDCAC ' + examWord); H.push('\uD83D\uDCAC ' + esc(examWord)); }
+    }
+
+    const classBits = [];
+    if (state.과제량) classBits.push('과제 양 ' + starStr(state.과제량));
+    if (state.강의력) classBits.push('강의력 ' + starStr(state.강의력));
+    if (state.호감도) classBits.push('교수님 호감도 ' + starStr(state.호감도));
+    if (classBits.length || classWord) {
+      T.push(''); H.push('');
+      T.push('수업 전체'); H.push('<b>수업 전체</b>');
+      classBits.forEach(b => { T.push('• ' + b); H.push('• ' + esc(b)); });
+      if (classWord) { T.push('\uD83D\uDCAC ' + classWord); H.push('\uD83D\uDCAC ' + esc(classWord)); }
+    }
+
+    if (state.추천 || state.한줄 || recWord) {
+      T.push(''); H.push('');
+      let rec = '\u2B50 최종 추천: ' + (state.추천 ? starStr(state.추천) : '\u2014');
+      if (state.한줄) rec += ' · ' + state.한줄;
+      T.push(rec); H.push('<b>' + esc(rec) + '</b>');
+      if (recWord) { T.push('\uD83D\uDCAC ' + recWord); H.push('\uD83D\uDCAC ' + esc(recWord)); }
+    }
+
+    const outText = T.join('\n');
+    const outHtml = H.join('\n');
+    const pv = document.getElementById('preview');
+    const filled = c||p||date||dur||scope||typeKeys.length||way.length||typeNote||
+      state.난이도||state.족보||examWord||state.과제량||state.강의력||state.호감도||classWord||state.추천||state.한줄||recWord||head;
+    if (!filled) pv.innerHTML = '<span class="ph">위에서 채우면 여기에 후기가 정리돼.</span>';
+    else pv.innerHTML = outHtml;
+    return outText;
+  }
+
+  document.getElementById('copyBtn').onclick = async () => {
+    const text = render();
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '복사 완료'; btn.classList.add('done');
+    const t = document.getElementById('toast'); t.classList.add('show');
+    setTimeout(() => { btn.textContent = '복사하기'; btn.classList.remove('done'); t.classList.remove('show'); }, 1800);
+  };
+
+  document.getElementById('resetBtn').onclick = () => {
+    state.types = {};
+    Object.keys(state).forEach(k => {
+      if (k === 'types') return;
+      state[k] = (typeof state[k] === 'number') ? 0 : '';
+    });
+    document.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    document.querySelectorAll('[data-star]').forEach(box => paintStars(box, 0));
+    document.getElementById('typeLines').innerHTML = '';
+    ['year','term','exam','course','prof','date','dur','scope','typeNote','examWord','classWord','recWord'].forEach(id => document.getElementById(id).value = '');
+    render();
+  };
+
+  render();
+</script>
+</body>
+</html>
